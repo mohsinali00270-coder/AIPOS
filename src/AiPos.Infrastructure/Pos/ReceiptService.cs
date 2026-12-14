@@ -157,7 +157,7 @@ public sealed class ReceiptService(AppDbContext db, ICustomFieldService fields)
 <!DOCTYPE html><html><head><meta charset="utf-8"><title>Receipt {{E(r.Number)}}</title>
 <style>body{font-family:system-ui,sans-serif;max-width:720px;margin:24px auto;color:#111}h1{font-size:20px;margin:0}
 .m{color:#555;font-size:13px}table{width:100%;border-collapse:collapse;margin-top:12px;font-size:14px}td,th{padding:6px 4px;border-bottom:1px solid #eee;text-align:left}
-.n{text-align:right}.x{color:#777;font-size:12px}.t td{font-weight:600}.dup{color:#b00;font-weight:700}@media print{body{margin:0}}</style></head><body>
+.n{text-align:right}.x{color:#777;font-size:12px}.t td{font-weight:600}.dup{color:#b00;font-weight:700}@media print{body{margin:0} }</style></head><body>
 <h1>{{E(r.BusinessName)}}</h1><div class="m">{{E(r.StoreName)}} · {{E(r.StoreAddress)}} · {{E(r.StorePhone)}}</div>
 {{(r.IsDuplicate ? "<p class='dup'>DUPLICATE</p>" : "")}}
 <p class="m">Receipt <b>{{E(r.Number)}}</b> · {{r.Date:dd MMM yyyy HH:mm}} · Cashier {{E(r.CashierName)}}{{(r.CustomerName is null ? "" : " · Customer " + E(r.CustomerName))}}</p>
