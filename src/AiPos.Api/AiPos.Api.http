@@ -1,0 +1,617 @@
+@host = https://localhost:7180
+# Paste the accessToken from a login response here:
+@token = PASTE_ACCESS_TOKEN
+
+### Health
+GET {{host}}/health
+
+### Sign up a new business (creates store MAIN, register REG-01, default roles, owner)
+POST {{host}}/api/auth/register-tenant
+Content-Type: application/json
+
+{
+  "tenantCode": "alfatah-mart",
+  "businessName": "Al Fatah Mart",
+  "businessType": "Grocery",
+  "ownerUsername": "owner",
+  "ownerFullName": "Muhammad Ali",
+  "ownerEmail": "owner@example.com",
+  "ownerPhone": "03001234567",
+  "password": "Owner@12345",
+  "firstStoreName": "Main Branch",
+  "city": "Lahore"
+}
+
+### Login (demo tenant is seeded in Development)
+POST {{host}}/api/auth/login
+Content-Type: application/json
+
+{ "tenantCode": "demo", "username": "admin", "password": "Admin@12345" }
+
+### PIN login on a register (get registerId from GET /api/registers)
+POST {{host}}/api/auth/pin-login
+Content-Type: application/json
+
+{ "registerId": "00000000-0000-0000-0000-000000000000", "username": "cashier1", "pin": "1234" }
+
+### Refresh token
+POST {{host}}/api/auth/refresh
+Content-Type: application/json
+
+{ "refreshToken": "PASTE_REFRESH_TOKEN" }
+
+### Who am I (roles, stores, permissions)
+GET {{host}}/api/auth/me
+Authorization: Bearer {{token}}
+
+### Tenant settings
+GET {{host}}/api/tenant
+Authorization: Bearer {{token}}
+
+### Stores
+GET {{host}}/api/stores
+Authorization: Bearer {{token}}
+
+### Create store
+POST {{host}}/api/stores
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "code": "JT", "name": "Demo Mart - Johar Town", "city": "Lahore", "phone": "042-1111111" }
+
+### Registers
+GET {{host}}/api/registers
+Authorization: Bearer {{token}}
+
+### Roles
+GET {{host}}/api/roles
+Authorization: Bearer {{token}}
+
+### Permission catalog (for role editor)
+GET {{host}}/api/roles/permissions
+Authorization: Bearer {{token}}
+
+### Create role
+POST {{host}}/api/roles
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "name": "Senior Cashier",
+  "description": "Cashier who can void and refund small amounts",
+  "maxDiscountPercent": 10,
+  "maxRefundAmount": 5000,
+  "maxCashOutAmount": 2000,
+  "permissions": [ "Sales.View", "Sales.Create", "Sales.Discount", "Sales.Void", "Sales.Refund", "Returns.Create", "Products.View" ]
+}
+
+### Users
+GET {{host}}/api/users?search=cash&page=1&pageSize=25
+Authorization: Bearer {{token}}
+
+### Create user
+POST {{host}}/api/users
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "username": "cashier2",
+  "fullName": "Ayesha Khan",
+  "phone": "03111234567",
+  "password": "Cashier@123",
+  "pin": "4321",
+  "roleIds": [],
+  "storeIds": []
+}
+
+### Audit log
+GET {{host}}/api/audit-logs?page=1&pageSize=50
+Authorization: Bearer {{token}}
+
+### Audit log CSV
+GET {{host}}/api/audit-logs/export
+Authorization: Bearer {{token}}
+
+############################ PHASE 2 — CATALOG & DYNAMIC FIELDS ############################
+
+### Units / tax groups / brands
+GET {{host}}/api/units
+Authorization: Bearer {{token}}
+
+### Category tree
+GET {{host}}/api/categories/tree
+Authorization: Bearer {{token}}
+
+### Industry field templates
+GET {{host}}/api/custom-fields/templates
+Authorization: Bearer {{token}}
+
+### Apply Pharmacy template
+POST {{host}}/api/custom-fields/templates/Pharmacy/apply
+Authorization: Bearer {{token}}
+
+### Create a custom field: Season dropdown, indexed for fast filtering
+POST {{host}}/api/custom-fields
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "entity": "Product",
+  "key": "season",
+  "label": "Season",
+  "labelUrdu": "سیزن",
+  "type": "Dropdown",
+  "isRequired": false,
+  "options": ["Summer", "Winter", "All season"],
+  "displayOrder": 0,
+  "showOnPos": true,
+  "showOnReceipt": false,
+  "showInGrid": true,
+  "isFilterable": true,
+  "isSearchable": false,
+  "includeInImport": true,
+  "isUnique": false,
+  "isIndexed": true,
+  "visibilityRule": null,
+  "permissions": []
+}
+
+### Fields to render on the product form for the current user
+GET {{host}}/api/meta/Product/fields
+Authorization: Bearer {{token}}
+
+### Create product with two variants and custom fields
+POST {{host}}/api/products
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "name": "Tapal Danedar",
+  "categoryId": null,
+  "brandId": null,
+  "baseUnitId": "PASTE_UNIT_ID",
+  "taxGroupId": null,
+  "type": "Standard",
+  "trackStock": true,
+  "trackBatches": false,
+  "trackSerials": false,
+  "isActive": true,
+  "variants": [
+    { "sku": "TAPAL-95G", "name": "95 g", "costPrice": 210, "salePrice": 240, "isDefault": true, "isActive": true,
+      "barcodes": [ { "barcode": "8964000500017", "quantity": 1 } ] },
+    { "sku": "TAPAL-950G", "name": "950 g", "costPrice": 1900, "salePrice": 2150, "isDefault": false, "isActive": true,
+      "barcodes": [ { "barcode": "8964000500024", "quantity": 1 } ] }
+  ],
+  "customFields": { "shelf_code": "E3", "is_imported": false }
+}
+
+### Search with a custom-field filter and custom-field sort
+POST {{host}}/api/products/search
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "search": null,
+  "includeSubcategories": true,
+  "customFilters": [ { "key": "shelf_code", "op": "startsWith", "value": "A" } ],
+  "sortBy": "cf:shelf_code",
+  "sortDesc": false,
+  "page": 1,
+  "pageSize": 25
+}
+
+### Scan a barcode at the register
+GET {{host}}/api/products/scan/8964000200014
+Authorization: Bearer {{token}}
+
+### Excel template / export
+GET {{host}}/api/products/import-template
+Authorization: Bearer {{token}}
+
+### Price list: happy hour 4-6 pm
+POST {{host}}/api/price-lists
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "name": "Happy Hour", "storeId": null, "customerGroup": null, "validFrom": null, "validTo": null,
+  "startTime": "16:00:00", "endTime": "18:00:00", "priority": 10, "isActive": true }
+
+### Grid views
+GET {{host}}/api/meta/Product/grid-views
+Authorization: Bearer {{token}}
+
+############################ PHASE 3 — CORE POS ############################
+# Tip: PIN-login on a register first (/api/auth/pin-login) so the token carries the register.
+@registerId = PASTE_REGISTER_ID
+@variantId = PASTE_VARIANT_ID
+
+### Open a shift with Rs 5,000 float
+POST {{host}}/api/shifts/open
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "registerId": "{{registerId}}", "openingFloat": 5000 }
+
+### Scan an item (barcode or SKU)
+GET {{host}}/api/products/scan/8964000200014
+Authorization: Bearer {{token}}
+
+### Price the cart (promotions, coupon, tax, rounding, approvals needed)
+POST {{host}}/api/sales/calculate
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "registerId": "{{registerId}}",
+  "lines": [ { "variantId": "{{variantId}}", "quantity": 3, "discountPercent": 0, "discountAmount": 0 } ],
+  "billDiscountPercent": 0, "billDiscountAmount": 0, "couponCode": "WELCOME10"
+}
+
+### Complete the sale: cash 1000 given (change is calculated). Re-sending the same id is safe.
+POST {{host}}/api/sales
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "id": "6f1c2d3e-0000-4000-8000-000000000001",
+  "registerId": "{{registerId}}",
+  "lines": [ { "variantId": "{{variantId}}", "quantity": 3, "discountPercent": 0, "discountAmount": 0 } ],
+  "billDiscountPercent": 0, "billDiscountAmount": 0,
+  "payments": [ { "method": "Cash", "amount": 1000 } ]
+}
+
+### Discount above the cashier's limit with manager PIN
+POST {{host}}/api/sales
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "registerId": "{{registerId}}",
+  "lines": [ { "variantId": "{{variantId}}", "quantity": 1, "discountPercent": 20, "discountAmount": 0 } ],
+  "billDiscountPercent": 0, "billDiscountAmount": 0,
+  "payments": [ { "method": "Card", "amount": 1000, "reference": "SLIP-1234" } ],
+  "approval": { "username": "manager1", "pin": "9999" }
+}
+
+### Receipt for an 80 mm printer
+GET {{host}}/api/sales/6f1c2d3e-0000-4000-8000-000000000001/receipt.txt?width=48
+Authorization: Bearer {{token}}
+
+### Customer quick add + udhaar payment
+POST {{host}}/api/customers/quick-add
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "phone": "0300 7654321", "name": "Bilal" }
+
+### Shift X-report
+GET {{host}}/api/shifts/PASTE_SHIFT_ID/report
+Authorization: Bearer {{token}}
+
+### Close shift (blind count)
+POST {{host}}/api/shifts/PASTE_SHIFT_ID/close
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "countedCash": 5990 }
+
+### Offline pull (first time: no since)
+GET {{host}}/api/sync/pull?registerId={{registerId}}
+Authorization: Bearer {{token}}
+
+############################ PHASE 4 — INVENTORY, PURCHASING, WORKFLOWS ############################
+@storeId = PASTE_STORE_ID
+@supplierId = PASTE_SUPPLIER_ID
+
+### Stock on hand (low stock only)
+GET {{host}}/api/inventory/stock?storeId={{storeId}}&lowOnly=true
+Authorization: Bearer {{token}}
+
+### Alerts: low, negative, near-expiry (30 days), expired
+GET {{host}}/api/inventory/alerts?storeId={{storeId}}&expiryDays=30
+Authorization: Bearer {{token}}
+
+### Purchase order: create, then submit (PO approval workflow kicks in above Rs 50,000)
+POST {{host}}/api/purchase-orders
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "supplierId": "{{supplierId}}", "storeId": "{{storeId}}", "lines": [ { "variantId": "{{variantId}}", "quantity": 300, "unitCost": 180 } ] }
+
+### Approval inbox (log in as admin = Owner)
+GET {{host}}/api/approvals/inbox
+Authorization: Bearer {{token}}
+
+### Decide
+POST {{host}}/api/approvals/PASTE_APPROVAL_ID/decide
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "approve": true, "comment": "OK, order before Eid" }
+
+### Receive goods against the PO (batch + expiry for batch-tracked items)
+POST {{host}}/api/goods-receipts
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "supplierId": "{{supplierId}}", "storeId": "{{storeId}}", "purchaseOrderId": "PASTE_PO_ID", "supplierInvoiceNo": "INV-7781",
+  "lines": [ { "variantId": "{{variantId}}", "quantity": 300, "unitCost": 185, "batchNo": null, "expiryDate": null } ]
+}
+
+### Stock count: start blind cycle count for a category, scan items, submit
+POST {{host}}/api/stock-counts
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "storeId": "{{storeId}}", "type": "Cycle", "categoryId": "PASTE_CATEGORY_ID", "isBlind": true }
+
+### Scan-and-count (each scan adds)
+POST {{host}}/api/stock-counts/PASTE_COUNT_ID/entries
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "add": true, "entries": [ { "code": "8964000100011", "quantity": 1 } ] }
+
+### Workflow templates
+GET {{host}}/api/workflows/templates
+Authorization: Bearer {{token}}
+
+### Install the "large sales need a customer" rule
+POST {{host}}/api/workflows/templates/big-sale-needs-customer/apply?publish=true
+Authorization: Bearer {{token}}
+
+### Test a workflow draft against sample data (no side effects)
+POST {{host}}/api/workflows/PASTE_WORKFLOW_ID/test
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "context": { "total": 75000, "number": "MAIN-PO-000009", "supplierName": "Metro Distributors" } }
+
+### My notifications (live: connect SignalR to /hubs/notifications?access_token=...)
+GET {{host}}/api/notifications?unreadOnly=true
+Authorization: Bearer {{token}}
+
+
+### ================= Phase 5: reports and AI =================
+
+### What can I report on? (datasets, groupings, measures incl. custom fields)
+GET {{host}}/api/reports/model
+Authorization: Bearer {{token}}
+
+### Report builder: top 10 items this month vs last month
+POST {{host}}/api/reports/query
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "dataset": "sales", "measures": ["netSales", "quantity", "profit"], "dimensions": ["item"],
+  "timeRange": { "preset": "thisMonth" }, "sort": [ { "by": "netSales", "desc": true } ], "limit": 10, "compare": "previousPeriod" }
+
+### Export the same as Excel (format: xlsx | csv | pdf)
+POST {{host}}/api/reports/export
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "format": "xlsx", "title": "Top items", "spec": { "dataset": "sales", "measures": ["netSales"], "dimensions": ["category"], "timeRange": { "preset": "last30days" } } }
+
+### Standard reports list
+GET {{host}}/api/reports/standard
+Authorization: Bearer {{token}}
+
+### Customer credit aging
+POST {{host}}/api/reports/standard/credit-aging
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ }
+
+### Dashboard
+GET {{host}}/api/dashboard
+Authorization: Bearer {{token}}
+
+### AI settings (owner): DeepSeek key
+PUT {{host}}/api/ai/settings
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "isEnabled": true, "provider": "DeepSeek", "model": null, "baseUrl": null, "apiKey": "PASTE_KEY",
+  "monthlyTokenQuota": 2000000, "allowPersonalData": false, "briefingTime": "08:00" }
+
+### Ask a question (English, Urdu or Roman Urdu)
+POST {{host}}/api/ai/ask
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "question": "Is hafte category wise sale aur munafa dikhao" }
+
+### Follow-up in the same conversation
+POST {{host}}/api/ai/ask
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "question": "and last week?", "conversationId": "PASTE_CONVERSATION_ID" }
+
+### Save an answer as a report pinned to the dashboard
+POST {{host}}/api/ai/history/PASTE_QUERY_ID/save
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "name": "Weekly category sales", "spec": { "dataset": "sales", "measures": ["netSales"] }, "isShared": true, "pinnedToDashboard": true,
+  "dashboardOrder": 1, "frequency": "Weekly", "scheduleTime": "09:00", "scheduleDay": "Monday", "recipientRoleNames": ["Owner"], "channels": ["InApp"] }
+
+### Yesterday's briefing
+GET {{host}}/api/insights/briefing
+Authorization: Bearer {{token}}
+
+### Run the alert detectors now
+POST {{host}}/api/insights/scan
+Authorization: Bearer {{token}}
+
+### Customers also buy (POS)
+POST {{host}}/api/insights/upsell
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "variantIds": ["PASTE_VARIANT_ID"], "storeId": "{{storeId}}", "take": 3 }
+
+### Price suggestions for a 25% margin
+GET {{host}}/api/insights/price-suggestions?targetMargin=25
+Authorization: Bearer {{token}}
+
+
+### ================= Phase 6: AI predictions =================
+
+### Start a forecast run for one store (the worker picks it up within a minute)
+POST {{host}}/api/forecasts/runs
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "storeId": "{{storeId}}" }
+
+### Run status
+GET {{host}}/api/forecasts/runs
+Authorization: Bearer {{token}}
+
+### Overview
+GET {{host}}/api/forecasts/overview?storeId={{storeId}}
+Authorization: Bearer {{token}}
+
+### Items that will run out soonest
+GET {{host}}/api/forecasts?storeId={{storeId}}&risk=stockout&sort=stockout
+Authorization: Bearer {{token}}
+
+### One item: 90 days actual + 28 days forecast with band, explanation, suggestion
+GET {{host}}/api/forecasts/{{storeId}}/PASTE_VARIANT_ID
+Authorization: Bearer {{token}}
+
+### AI explanation in Urdu
+POST {{host}}/api/forecasts/{{storeId}}/PASTE_VARIANT_ID/explain
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "language": "ur" }
+
+### Reorder suggestions (critical first)
+GET {{host}}/api/reorder-suggestions?storeId={{storeId}}
+Authorization: Bearer {{token}}
+
+### Turn suggestions into draft POs and send them for approval
+POST {{host}}/api/reorder-suggestions/create-orders
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "suggestionIds": ["PASTE_SUGGESTION_ID"], "submit": true, "notes": "Weekly order" }
+
+### Batches at risk of expiring unsold
+GET {{host}}/api/forecasts/risks/expiry?withinDays=60
+Authorization: Bearer {{token}}
+
+### Add an event (Ramadan) - +30% for all items
+POST {{host}}/api/forecasts/events
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "name": "Ramadan 2027", "startDate": "2027-02-08", "endDate": "2027-03-09", "upliftPercent": 30, "categoryId": null, "storeId": null }
+
+### Supplier terms for an item: carton of 24, preferred, 3-day lead time
+PUT {{host}}/api/product-suppliers
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "variantId": "PASTE_VARIANT_ID", "supplierId": "PASTE_SUPPLIER_ID", "isPreferred": true, "supplierSku": null,
+  "lastCost": null, "minOrderQuantity": 24, "packSize": 24, "leadTimeDays": 3 }
+
+### Use forecast reorder points for low-stock alerts (A items only)
+POST {{host}}/api/forecasts/apply-reorder-levels
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "storeId": "{{storeId}}", "variantIds": null, "onlyAbcA": true }
+
+### Ask AI about the forecast
+POST {{host}}/api/ai/ask
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "question": "Which items will run out before delivery?" }
+
+
+### ================= Phase 7: integrations and launch =================
+
+### All integrations and their settings forms
+GET {{host}}/api/integrations
+Authorization: Bearer {{token}}
+
+### FBR (sandbox, cloud mode)
+PUT {{host}}/api/integrations/Fbr
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "isEnabled": true, "isSandbox": true, "settings": { "Mode": "cloud", "PosIds": "MAIN=123456", "PctCodeField": "pct_code" }, "secrets": { "Token": "PASTE_FBR_TOKEN" } }
+
+### Report a sale now and get the FBR invoice number for the receipt
+POST {{host}}/api/fiscal/sales/PASTE_SALE_ID/post
+Authorization: Bearer {{token}}
+
+### WhatsApp
+PUT {{host}}/api/integrations/WhatsApp
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "isEnabled": true, "isSandbox": false, "settings": { "PhoneNumberId": "PASTE_ID" }, "secrets": { "AccessToken": "PASTE_TOKEN" } }
+
+### Send a test WhatsApp message
+POST {{host}}/api/integrations/WhatsApp/test
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "to": "03001234567" }
+
+### Digital receipt on WhatsApp
+POST {{host}}/api/messages/receipts/PASTE_SALE_ID
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "channel": "WhatsApp", "to": "03001234567" }
+
+### JazzCash wallet payment
+POST {{host}}/api/wallet-payments
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "provider": "JazzCash", "storeId": "{{storeId}}", "registerId": null, "amount": 1250, "mobileNumber": "03001234567", "cnicLast6": "123456", "description": "Bill" }
+
+### Accounting export for last month (QuickBooks)
+POST {{host}}/api/accounting/export
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "from": "2026-11-01", "to": "2026-11-30", "storeId": null, "format": "quickbooks", "accounts": { "Cash": "Cash in Hand - Main" } }
+
+### Webhook (secret is returned once)
+POST {{host}}/api/developer/webhooks
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "name": "My ERP", "url": "https://erp.example.pk/hooks/aipos", "events": ["sale.completed", "stock.low"], "isActive": true }
+
+### API key (returned once)
+POST {{host}}/api/developer/api-keys
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "name": "Delivery app", "roleId": "PASTE_ROLE_ID", "storeIds": ["{{storeId}}"], "expiresAt": null }
+
+### Use an API key
+GET {{host}}/api/products?page=1
+X-Api-Key: aipos_xxxxxxxx_PASTE
+
+### AI workflow builder
+POST {{host}}/api/ai/workflow-draft
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "description": "If a refund is more than Rs 5,000, the store manager must approve it, and tell the owner on WhatsApp", "save": false }
+
+### Health
+GET {{host}}/health/ready

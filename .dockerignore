@@ -1,0 +1,10 @@
+**/bin
+**/obj
+**/.vs
+**/.idea
+**/*.user
+tests/
+loadtests/
+.git
+**/appsettings.Development.json
+**/wwwroot/uploads

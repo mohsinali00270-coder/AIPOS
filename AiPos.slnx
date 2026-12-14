@@ -1,0 +1,11 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/AiPos.Domain/AiPos.Domain.csproj" />
+    <Project Path="src/AiPos.Application/AiPos.Application.csproj" />
+    <Project Path="src/AiPos.Infrastructure/AiPos.Infrastructure.csproj" />
+    <Project Path="src/AiPos.Api/AiPos.Api.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/AiPos.Tests/AiPos.Tests.csproj" />
+  </Folder>
+</Solution>
