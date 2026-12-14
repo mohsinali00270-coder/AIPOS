@@ -14,6 +14,24 @@ ASP.NET Core 10 Web API + SQL Server. Multi-tenant SaaS foundation for the AI PO
 | Data rules | Soft delete everywhere, `RowVersion` optimistic concurrency, `CustomFields` JSON column ready for Phase 2 |
 | API | RFC 7807 errors, rate limit on auth endpoints, OpenAPI + Scalar UI, CORS, health check |
 
+## Web app (UI)
+
+A single-page app with no build step lives in `src/AiPos.Api/wwwroot`. The API serves it at `/`, with hash routes such as `/#/pos`.
+It uses plain ES modules and hand-drawn SVG charts, with no CDN, so it works offline at the till.
+
+| Path | Contents |
+| --- | --- |
+| `wwwroot/index.html` | Entry page |
+| `wwwroot/app/css/app.css` | Design tokens (colors, radius, shadows) and all components |
+| `wwwroot/app/js/main.js` | Shell: collapsible sidebar, topbar, router, Ctrl+K search, AI side panel |
+| `wwwroot/app/js/ui.js`, `charts.js` | Icons, tables (sort/filter/paginate/select), modals, drawers, toasts; line/bar/heatmap charts |
+| `wwwroot/app/js/data.js` | Sample data (replace with API calls) |
+| `wwwroot/app/js/ai-engine.js` | Demo assistant answers; swap for `POST /api/ai/ask` |
+| `wwwroot/app/js/pages/*.js` | Dashboard, POS, Products, Inventory, Purchases, Suppliers, Customers, Employees, Reports, AI Insights, Workflows, Stores, Settings |
+
+To preview the UI without the database: `cd src/AiPos.Api/wwwroot && python -m http.server 8080`, then open http://localhost:8080.
+Shortcuts: Ctrl+K search, Ctrl+J AI assistant, F2 / F9 on the POS screen, `g` then `d`/`p`/`i`/`r` to jump.
+
 ## Solution layout
 
 ```

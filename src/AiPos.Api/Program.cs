@@ -138,7 +138,8 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
-app.UseStaticFiles(); // serves /uploads/... (product images, custom-field files)
+app.UseDefaultFiles(); // "/" -> wwwroot/index.html (the AiPos web app)
+app.UseStaticFiles(); // serves the web app and /uploads/... (product images, custom-field files)
 app.UseCors("clients");
 app.UseRateLimiter();
 app.UseAuthentication();

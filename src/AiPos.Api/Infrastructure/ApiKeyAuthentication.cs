@@ -73,8 +73,12 @@ public sealed class SecurityHeadersMiddleware(RequestDelegate next)
         h["X-Frame-Options"] = "DENY";
         h["Referrer-Policy"] = "no-referrer";
         h["Permissions-Policy"] = "camera=(), microphone=(), geolocation=()";
-        if (!context.Request.Path.StartsWithSegments("/scalar") && !context.Request.Path.StartsWithSegments("/openapi"))
+        var path = context.Request.Path;
+        if (path.StartsWithSegments("/api") || path.StartsWithSegments("/hubs") || path.StartsWithSegments("/health"))
             h["Content-Security-Policy"] = "default-src 'none'; frame-ancestors 'none'";
+        else if (!path.StartsWithSegments("/scalar") && !path.StartsWithSegments("/openapi"))
+            // Web app (wwwroot): same-origin scripts only; inline styles for chart/layout attributes.
+            h["Content-Security-Policy"] = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' ws: wss:; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'";
         return next(context);
     }
 }
